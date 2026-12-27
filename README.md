@@ -112,6 +112,22 @@ docker run --env DB_CONN=redis://:password@ip:port/0 -p 5010:5010 jhao104/proxy_
 docker-compose up -d
 ```
 
+代理数据保存在 Redis 中。新部署时, 如果需要在重建容器后保留数据, 在项目目录下新建 `docker-compose.override.yml`, 给 `proxy_redis` 的 `/data` 挂载数据卷并开启 AOF:
+
+```yaml
+version: '2'
+services:
+  proxy_redis:
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis_data:/data
+
+volumes:
+  redis_data:
+```
+
+保存后执行 `docker-compose up -d`。如果已有数据, 请先备份 Redis, 新卷不会自动继承原来的数据。保留数据卷时不要使用 `docker-compose down -v`。
+
 ### 使用
 
 * Api
